@@ -24,7 +24,7 @@
         "id": {
             "group": null,
             "name": "TA-anthropic_claude_enterprise",
-            "version": "1.0.0"
+            "version": "1.0.1"
         },
         "license": {
             "name": "Apache-2.0",
