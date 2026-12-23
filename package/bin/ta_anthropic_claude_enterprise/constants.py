@@ -2,7 +2,7 @@
 
 ADDON_NAME = "TA-anthropic_claude_enterprise"
 API_BASE_URL = "https://api.anthropic.com"
-ADDON_VERSION = "1.2.4"
+ADDON_VERSION = "1.0.2"
 ANTHROPIC_VERSION = "2023-06-01"
 CHECKPOINT_COLLECTION = "ta_anthropic_claude_enterprise_checkpoints"
 
@@ -65,3 +65,6 @@ CHANGE_EVENT_TYPES = frozenset(
         "conversation_deleted",
     }
 )
+
+# Rows per page for the per-user reports (API allows 1-1000).
+USER_REPORT_PAGE_SIZE = 500

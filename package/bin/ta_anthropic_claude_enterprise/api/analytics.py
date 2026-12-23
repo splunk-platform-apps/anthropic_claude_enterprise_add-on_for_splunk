@@ -15,6 +15,7 @@ except ImportError:
 from typing import Any
 
 from ta_anthropic_claude_enterprise.api.client import AnthropicAPIError, AnthropicClient
+from ta_anthropic_claude_enterprise.constants import USER_REPORT_PAGE_SIZE
 
 
 class AnalyticsAPI:
@@ -33,8 +34,8 @@ class AnalyticsAPI:
         self,
         starting_date: date,
         ending_date: date,
-    ) -> dict[str, Any]:
-        return self._client.analytics_get(
+    ) -> Iterator[dict[str, Any]]:
+        return self._client.paginate_analytics(
             "/v1/organizations/analytics/summaries",
             {
                 "starting_date": starting_date.isoformat(),
@@ -100,15 +101,15 @@ class AnalyticsAPI:
         self,
         starting_at: str,
         ending_at: str | None = None,
-        limit: int = 100,
-    ) -> dict[str, Any]:
+        limit: int = USER_REPORT_PAGE_SIZE,
+    ) -> Iterator[dict[str, Any]]:
         params: dict[str, Any] = {
             "starting_at": starting_at,
             "limit": limit,
         }
         if ending_at:
             params["ending_at"] = ending_at
-        return self._client.analytics_get(
+        return self._client.paginate_analytics(
             "/v1/organizations/analytics/user_usage_report", params
         )
 
@@ -116,15 +117,15 @@ class AnalyticsAPI:
         self,
         starting_at: str,
         ending_at: str | None = None,
-        limit: int = 100,
-    ) -> dict[str, Any]:
+        limit: int = USER_REPORT_PAGE_SIZE,
+    ) -> Iterator[dict[str, Any]]:
         params: dict[str, Any] = {
             "starting_at": starting_at,
             "limit": limit,
         }
         if ending_at:
             params["ending_at"] = ending_at
-        return self._client.analytics_get(
+        return self._client.paginate_analytics(
             "/v1/organizations/analytics/user_cost_report", params
         )
 
