@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import date, datetime
 
 try:
@@ -160,11 +161,10 @@ def _collect_analytics(
         )
 
     if parse_bool(input_item.get("collect_user_usage"), True):
-        response = analytics.get_user_usage_report(
-            starting_at=starting_at, ending_at=ending_at
-        )
         counts[SOURCETYPE_ANALYTICS_USER_USAGE] = _emit_list_report(
-            response.get("data", []),
+            analytics.get_user_usage_report(
+                starting_at=starting_at, ending_at=ending_at
+            ),
             report_type="user_usage",
             sourcetype=SOURCETYPE_ANALYTICS_USER_USAGE,
             event_writer=event_writer,
@@ -173,11 +173,10 @@ def _collect_analytics(
         )
 
     if parse_bool(input_item.get("collect_user_cost"), True):
-        response = analytics.get_user_cost_report(
-            starting_at=starting_at, ending_at=ending_at
-        )
         counts[SOURCETYPE_ANALYTICS_USER_COST] = _emit_list_report(
-            response.get("data", []),
+            analytics.get_user_cost_report(
+                starting_at=starting_at, ending_at=ending_at
+            ),
             report_type="user_cost",
             sourcetype=SOURCETYPE_ANALYTICS_USER_COST,
             event_writer=event_writer,
@@ -231,10 +230,8 @@ def _emit_summaries(
     index: str,
     source_prefix: str,
 ) -> int:
-    response = analytics.get_summaries(start_date, end_date)
-    summaries = response.get("summaries", [])
     count = 0
-    for summary in summaries:
+    for summary in analytics.get_summaries(start_date, end_date):
         payload = wrap_analytics_record(summary, "summary")
         write_json_event(
             event_writer=event_writer,
@@ -293,7 +290,7 @@ def _emit_paginated_report(
 
 
 def _emit_list_report(
-    records: list[dict[str, Any]],
+    records: Iterable[dict[str, Any]],
     report_type: str,
     sourcetype: str,
     event_writer: smi.EventWriter,
